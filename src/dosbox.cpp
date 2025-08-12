@@ -1143,6 +1143,8 @@ void DOSBOX_RealInit() {
     // TODO: these should be parsed by DOS kernel at startup
     dosbox_shell_env_size = (unsigned int)section->Get_int("shell environment size");
 
+    emulator_speed = (uint32_t)section->Get_int("emulation speed");
+
     // TODO: a bit of a challenge: if we put it in the ROM area as mainline DOSBox does then the init
     //       needs to read this from the BIOS where it can map the memory appropriately. if the allocation
     //       is dynamic and the private area is down at the base of memory like real DOS, then the BIOS
@@ -3174,6 +3176,14 @@ void DOSBOX_SetupConfigSections(void) {
     Pbool = secprop->Add_bool("realbig16",Property::Changeable::WhenIdle,false);
     Pbool->Set_help("Allow the B (big) bit in real mode. If set, allow the DOS program to set the B bit,\n"
         "then jump to realmode with B still set (aka Huge Unreal mode). Needed for Project Angel.");
+
+    Pint = secprop->Add_int("emulation speed",Property::Changeable::Always,100);
+    Pint->SetMinMax(1,1000);
+    Pint->Set_help("Initial emulation speed percentage (1-1000%). Default is 100% (normal speed).\n"
+                "This sets the startup speed but can still be adjusted at runtime using speed controls.\n"
+                "100 = normal speed, 50 = half speed, 200 = double speed.\n");
+    Pint->SetBasic(true);
+
 
     secprop=control->AddSection_prop("keyboard",&Null_Init);
     Pbool = secprop->Add_bool("aux",Property::Changeable::OnlyAtStart,true);
